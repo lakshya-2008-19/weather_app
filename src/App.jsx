@@ -6,6 +6,8 @@ import RegionPicker from './components/RegionPicker.jsx'
 import CyberCard from './components/CyberCard.jsx'
 import { REGIONS, describeCode, fetchWeather } from './lib/weather.js'
 import { buildScan } from './lib/cyber.js'
+import { getAlerts } from './lib/disaster.js'
+import { AlertsPanel, ChecklistPanel, ContactsPanel, SafetyPanel } from './components/Disaster.jsx'
 
 // greetings Miko cycles through
 const GREETINGS = ['Hi!', 'こんにちは!', 'Namaste!', 'Hola!', 'Bonjour!', '안녕!', 'Hello~']
@@ -147,6 +149,12 @@ export default function App() {
       windKmh: current.wind_speed_10m,
       rainChance: data.daily.precipitation_probability_max[0],
     })
+  }
+
+  // disaster warnings for the current weather
+  let alerts = []
+  if (current) {
+    alerts = getAlerts(current, theme, data.daily.precipitation_probability_max[0])
   }
 
   // Miko says a random quip for the current weather
@@ -291,6 +299,12 @@ export default function App() {
             )}
 
             {scan && <CyberCard scan={scan} city={region.name} weatherLabel={info.label} />}
+
+            {current && (
+              <Panel label="Warnings">
+                <AlertsPanel alerts={alerts} />
+              </Panel>
+            )}
           </div>
 
           <div className="space-y-5">
@@ -300,6 +314,18 @@ export default function App() {
 
             <Panel>
               <RegionPicker region={region} onChange={changeRegion} />
+            </Panel>
+
+            <Panel label="Emergency safety">
+              <SafetyPanel country={region.country} />
+            </Panel>
+
+            <Panel label="Emergency contacts">
+              <ContactsPanel />
+            </Panel>
+
+            <Panel label="Ready checklist">
+              <ChecklistPanel />
             </Panel>
 
             <Panel label="Miko">
